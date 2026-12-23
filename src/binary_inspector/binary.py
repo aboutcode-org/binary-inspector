@@ -159,7 +159,8 @@ def extract_strings_with_symbols(
     for symbol_data in symbols_data:
         # TODO: get and match using fully qualified "name"
         symbol_name = symbol_data.get("short_name")
-        strings_with_symbols.append(symbol_name)
+        if symbol_name:
+            strings_with_symbols.append(symbol_name)
 
     split_symbols = split_strings_into_macho_symbols(strings_to_split=strings_with_symbols)
     macho_symbols = cleanup_symbols(
@@ -204,7 +205,7 @@ def collect_and_parse_macho_symbols_from_data(
         return {}
 
     # Cleanup and get individual symbols which could be macho symbols
-    symbols_data = macho_metadata.get("symtab_symbols")
+    symbols_data = macho_metadata.get("symtab_symbols") or []
     symbol_strings = extract_strings_with_symbols(
         symbols_data=symbols_data,
         include_stdlib=include_stdlib,
@@ -249,7 +250,7 @@ def collect_and_parse_winpe_symbols_from_data(
     # Cleanup and get individual symbols which could be macho symbols
     symbols_data = winpe_metadata.get("symtab_symbols")
     if not symbols_data:
-        symbols_data = winpe_metadata.get("imports")
+        symbols_data = winpe_metadata.get("imports") or []
     symbol_strings = extract_strings_with_symbols(
         symbols_data=symbols_data,
         include_stdlib=include_stdlib,
